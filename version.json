@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8",
+  "versionCode": 10,
+  "versionName": "1.9",
   "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk",
-  "notes": "More reliable auto-login, password sync, smoother native transitions"
+  "notes": "Hub Energy style splash/loading/error screens, all Cargolift features retained"
 }

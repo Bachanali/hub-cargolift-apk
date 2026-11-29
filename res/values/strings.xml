@@ -3,6 +3,9 @@
     <string name="app_name">Hub Cargolift</string>
     <string name="splash_tagline">Cargo Lift Checklist</string>
     <string name="loading_text">Loading Hub Cargolift…</string>
+    <string name="loading_status">Connecting to server…</string>
+    <string name="loading_retry">Connection lost — retrying…</string>
+    <string name="error_hint">Check your connection, then try again.</string>
     <string name="error_title">Couldn\'t load Hub Cargolift</string>
     <string name="error_no_internet">No internet connection</string>
     <string name="error_internet_detail">Hub Cargolift needs an internet connection to open your dashboard. Check your Wi‑Fi or mobile data, then try again.</string>

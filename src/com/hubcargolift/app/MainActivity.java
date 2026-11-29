@@ -272,6 +272,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private View splashOverlay;
     private View loadingView;
+    private TextView loadingStatus;
+    private ProgressBar loadingProgress;
     private View errorView;
     private TextView errorTitle;
     private TextView errorDetail;
@@ -367,6 +369,8 @@ public class MainActivity extends Activity {
         splashOverlay = findViewById(R.id.splash_overlay);
         ((TextView) findViewById(R.id.splash_version)).setText("v" + Version.NAME);
         loadingView = findViewById(R.id.loading_view);
+        loadingStatus = findViewById(R.id.loading_status);
+        loadingProgress = findViewById(R.id.loading_progress);
         errorView = findViewById(R.id.error_view);
         errorTitle = findViewById(R.id.error_title);
         errorDetail = findViewById(R.id.error_detail);
@@ -582,9 +586,12 @@ public class MainActivity extends Activity {
     private void showLoading() {
         loadingView.clearAnimation();
         loadingView.setVisibility(View.VISIBLE);
+        loadingStatus.setText(R.string.loading_status);
+        loadingProgress.setVisibility(View.VISIBLE);
     }
 
     private void hideLoading(boolean animated) {
+        loadingProgress.setVisibility(View.GONE);
         if (!animated || loadingView.getVisibility() == View.GONE) {
             loadingView.clearAnimation();
             loadingView.setVisibility(View.GONE);
@@ -635,13 +642,15 @@ public class MainActivity extends Activity {
         if (now - lastAttemptAt < AUTO_RETRY_GAP_MS) return;
         lastAttemptAt = now;
 
-        if (errorShown) restorePending = true;   // retry is a fresh start, allow one restore
+        boolean wasError = errorShown;
+        if (wasError) restorePending = true;   // retry is a fresh start, allow one restore
         errorShown = false;
         pageLoaded = false;
         handler.removeCallbacks(timeoutTask);
         errorView.setVisibility(View.GONE);
         webView.setVisibility(View.VISIBLE);
         showLoading();
+        if (wasError) loadingStatus.setText(R.string.loading_retry);
 
         if (!isOnline()) {
             showError(getString(R.string.error_no_internet), getString(R.string.error_internet_detail));

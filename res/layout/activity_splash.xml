@@ -8,8 +8,8 @@
 
     <ImageView
         android:id="@+id/splash_logo"
-        android:layout_width="172dp"
-        android:layout_height="172dp"
+        android:layout_width="190dp"
+        android:layout_height="190dp"
         android:adjustViewBounds="true"
         android:contentDescription="@string/app_name"
         android:src="@drawable/splash_logo" />
@@ -18,19 +18,27 @@
         android:id="@+id/splash_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
-        android:letterSpacing="0.04"
+        android:layout_marginTop="18dp"
+        android:letterSpacing="0.06"
         android:text="@string/app_name"
-        android:textColor="@color/cargo_white"
-        android:textSize="31sp"
+        android:textColor="@color/energy_white"
+        android:textSize="30sp"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
-        android:letterSpacing="0.16"
+        android:layout_marginTop="6dp"
+        android:letterSpacing="0.18"
         android:text="@string/splash_tagline"
-        android:textColor="@color/cargo_muted"
+        android:textColor="@color/energy_muted"
         android:textSize="12sp" />
+
+    <ProgressBar
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="160dp"
+        android:layout_height="3dp"
+        android:layout_marginTop="36dp"
+        android:indeterminate="true"
+        android:indeterminateTint="@color/energy_gold" />
 </LinearLayout>
