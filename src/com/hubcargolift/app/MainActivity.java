@@ -88,6 +88,7 @@ public class MainActivity extends Activity {
     private static final long AUTO_RETRY_GAP_MS = 1500L;
 
     private static final String PREFS = "hubcargolift_session";
+    private static final String KEY_SEEN_UPDATE = "seen_update";
     private static final String KEY_USERNAME = "account_id";
     private static final String KEY_PASSWORD = "secret";
     private static final String KEY_LAST_AUTO = "last_auto_login";
@@ -1082,12 +1083,23 @@ public class MainActivity extends Activity {
                     }
                     JSONObject json = new JSONObject(versionJson);
                     int remote = json.optInt("versionCode", 0);
-                    if (remote <= Version.CODE) return;
+                    if (remote <= Version.CODE) {
+                        updateCheckRunning = false;
+                        return;
+                    }
                     final String name = json.optString("versionName", "");
+                    if (name.equals(prefs.getString(KEY_SEEN_UPDATE, ""))) {
+                        updateCheckRunning = false;
+                        return;   // user already chose Later for this version
+                    }
                     final String notes = json.optString("notes", "");
                     final String apk = json.optString("apkUrl", "");
-                    if (apk.isEmpty()) return;
+                    if (apk.isEmpty()) {
+                        updateCheckRunning = false;
+                        return;
+                    }
                     runOnUiThread(() -> showUpdateDialog(name, notes, apk));
+                    updateCheckRunning = false;
                     return;
                 } catch (Exception ignored) {
                     // try next endpoint / mobile data may be slow
@@ -1126,13 +1138,19 @@ public class MainActivity extends Activity {
         updateInstallBtn.setOnClickListener(v -> {
             if (updateDownloadedUri != null) promptInstall(updateDownloadedUri);
         });
+        view.findViewById(R.id.update_later).setOnClickListener(v -> {
+            prefs.edit().putString(KEY_SEEN_UPDATE, versionName).apply();
+            if (updateDialog != null) updateDialog.dismiss();
+        });
 
         updateDialog = new AlertDialog.Builder(this).setView(view).create();
-        updateDialog.setCancelable(false);   // mandatory: no Later, no outside dismiss
-        updateDialog.setOnDismissListener(d -> updateDialog = null);
+        updateDialog.setCancelable(true);
+        updateDialog.setCanceledOnTouchOutside(true);
+        updateDialog.setOnDismissListener(d -> {
+            prefs.edit().putString(KEY_SEEN_UPDATE, versionName).apply();
+            updateDialog = null;
+        });
         updateDialog.show();
-        // Mandatory update: start the download as soon as the popup appears.
-        startUpdateDownload(apkUrl, versionName);
     }
 
     /**

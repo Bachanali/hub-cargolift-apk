@@ -26,10 +26,11 @@
     <string name="diag_fetch_failed">Export failed: %1$s</string>
     <string name="diag_export_ready">File ready (%1$d KB) — opening Save As</string>
     <string name="diag_save_open">Opening Android Save As…</string>
-    <string name="update_title">Update required</string>
+    <string name="update_title">Update available</string>
     <string name="update_download">Download update</string>
     <string name="update_install">Install now</string>
-    <string name="update_required">This update is required. Please install it to continue.</string>
+    <string name="update_required">You can keep using the app. Install whenever you\'re ready.</string>
+    <string name="update_later">Later</string>
     <string name="update_failed">Couldn\'t download the update</string>
     <string name="update_current_new">Version %1$s → %2$s</string>
     <string name="update_status_ready">Ready to download</string>

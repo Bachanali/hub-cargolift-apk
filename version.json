@@ -1,6 +1,6 @@
 {
-  "versionCode": 14,
-  "versionName": "2.3",
-  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.3",
-  "notes": "Clear localStorage token on launch so login page always shows, like Hub Energy"
+  "versionCode": 15,
+  "versionName": "2.5",
+  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.5",
+  "notes": "Update popup no longer repeats: Later button remembers dismissed version"
 }
