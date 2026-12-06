@@ -277,7 +277,7 @@ public class MainActivity extends Activity {
                         var i = s.indexOf(',');
                         var b64 = i >= 0 ? s.slice(i + 1) : s;
                         if (b64) window.HubAppNative.exportBlob(
-                            name || 'hub_cargolift_export.xlsx', b64);
+                            name || 'hub_energy_export.xlsx', b64);
                       } catch (e) {}
                     };
                     reader.readAsDataURL(blob);
@@ -297,7 +297,7 @@ public class MainActivity extends Activity {
                         setTimeout(function () {
                           if (pending === token) {
                             pending = null;
-                            send(token, 'hub_cargolift_export.xlsx');
+                            send(token, 'hub_energy_export.xlsx');
                           }
                         }, 700);
                       }
@@ -478,7 +478,7 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setUserAgentString(MOBILE_USER_AGENT);
         // Cache 30 din tak rakho — page load fast aur data bachta hai.
-        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);   // cached dashboard must never flash first
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.setHorizontalScrollBarEnabled(false);
         webView.setVerticalScrollBarEnabled(false);
@@ -536,36 +536,20 @@ public class MainActivity extends Activity {
                     showError(getString(R.string.error_title), getString(R.string.error_server_detail));
                     return;
                 }
+                pageLoaded = true;
                 handler.removeCallbacks(timeoutTask);
+                hideLoading(true);
+                errorView.setVisibility(View.GONE);
+                webView.setVisibility(View.VISIBLE);
                 inject(PAGE_JS);
                 inject(EXPORT_HOOK_JS);
                 handler.postDelayed(() -> inject(EXPORT_HOOK_JS), 400L);
-
-                // Site apna token localStorage me rakhta hai aur fresh launch par token clear
-                // hota hai. Dashboard HTML loaded hone par app.js login.html par redirect karta
-                // hai — us doran WebView dikha diya jata hai to dashboard ki jhalak dikhti hai.
-                // Token na ho aur URL login na ho tab tak native loading screen rakho.
-                webView.evaluateJavascript(
-                        "(function(){try{return localStorage.getItem('cargo_lift_token')"
-                                + "?'yes':'no'}catch(e){return 'no'}})()",
-                        value -> runOnUiThread(() -> {
-                            boolean hasToken = value != null && value.contains("yes");
-                            if (!hasToken && url.indexOf("login") < 0) {
-                                webView.setVisibility(View.GONE);
-                                showLoading();
-                                return;
-                            }
-                            pageLoaded = true;
-                            hideLoading(true);
-                            errorView.setVisibility(View.GONE);
-                            webView.setVisibility(View.VISIBLE);
-                        }));
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
                                         WebResourceError error) {
-                if (!request.isForMainFrame()) return;   // favicon/logo 404 must not kill the page
+                if (!request.isForMainFrame() && pageLoaded) return;
                 loadFailed = true;
                 handler.removeCallbacks(timeoutTask);
                 showError(getString(R.string.error_title), describeError(error.getErrorCode()));
@@ -574,7 +558,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                             WebResourceResponse response) {
-                if (!request.isForMainFrame()) return;   // e.g. missing favicon.ico -> 404
+                if (!request.isForMainFrame() && pageLoaded) return;
                 int status = response.getStatusCode();
                 if (status >= 400) {
                     loadFailed = true;
@@ -682,7 +666,7 @@ public class MainActivity extends Activity {
         String lower = name.toLowerCase();
         if (!lower.endsWith(".xlsx") && !lower.endsWith(".xls")
                 && !lower.endsWith(".csv")) {
-            name = "hub_cargolift_export.xlsx";
+            name = "hub_energy_export.xlsx";
         }
         exportSaveName = name;
         Toast.makeText(this, R.string.diag_export_seen, Toast.LENGTH_SHORT).show();
@@ -868,21 +852,13 @@ public class MainActivity extends Activity {
         errorView.setVisibility(View.VISIBLE);
     }
 
-    /** Har launch par session mitao — fresh login (credentials tap-to-fill se).
-     *  Cargolift apna token localStorage me rakhta hai, isliye WebStorage bhi clear karo.
-     *  HTTP cache/history 30 din tak preserve rehte hain (maybeClearWebData). */
+    /** Har launch par session mitao — fresh login (credentials tap-to-fill se). */
     private void clearSessionOnLaunch() {
         try {
             CookieManager cm = CookieManager.getInstance();
             cm.removeAllCookies(null);
             cm.flush();
             secure.remove(KEY_COOKIES);
-            android.webkit.WebStorage.getInstance().deleteAllData();
-            // Purana cached dashboard / back-forward state bhi hatao, warna login se
-            // pehle dashboard ki jhalak dikhti hai (Hub Energy ka site cookie-based hai).
-            webView.clearCache(true);
-            webView.clearHistory();
-            webView.clearFormData();
         } catch (Exception ignored) { }
     }
 
@@ -928,7 +904,7 @@ public class MainActivity extends Activity {
             String lower = name.toLowerCase();
             if (!lower.endsWith(".xlsx") && !lower.endsWith(".xls")
                     && !lower.endsWith(".csv")) {
-                name = "hub_cargolift_export.xlsx";
+                name = "hub_energy_export.xlsx";
             }
             exportSaveName = name;
             inject(fetchExportJS(url, name));
@@ -1082,7 +1058,7 @@ public class MainActivity extends Activity {
                     conn.setReadTimeout(12000);
                     conn.setInstanceFollowRedirects(true);
                     conn.setRequestProperty("Accept", "application/vnd.github+json");
-                    conn.setRequestProperty("User-Agent", "HubEnergy-App");
+                    conn.setRequestProperty("User-Agent", "HubCargolift-App");
                     if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException("http");
                     String body;
                     try (BufferedReader reader = new BufferedReader(
@@ -1341,7 +1317,7 @@ public class MainActivity extends Activity {
                 }
                 lastNativeExportAt = System.currentTimeMillis();
                 String safe = (name == null || name.trim().isEmpty())
-                        ? "hub_cargolift_export.xlsx" : name.trim();
+                        ? "hub_energy_export.xlsx" : name.trim();
                 runOnUiThread(() -> {
                     Toast.makeText(MainActivity.this, R.string.diag_blob_seen, Toast.LENGTH_SHORT).show();
                     launchSaveAs(safe, bytes);

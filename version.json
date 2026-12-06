@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "2.10",
+  "versionCode": 30,
+  "versionName": "3.9",
   "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk",
-  "notes": "Hide WebView until login page is ready - no dashboard flash at startup"
+  "notes": "Zero-deviation Hub Energy clone: only encoded address differs"
 }
