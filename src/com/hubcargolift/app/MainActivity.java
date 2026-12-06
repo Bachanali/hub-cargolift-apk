@@ -118,7 +118,7 @@ public class MainActivity extends Activity {
     private static final String PAGE_JS = """
             (function () {
               try {
-                var c = 'width=device-width, initial-scale=1, minimum-scale=0.25, maximum-scale=5';
+                var c = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
                 function viewport() {
                   var m = null;
                   try { m = document.querySelector('meta[name="viewport"]'); } catch (e) {}
@@ -329,36 +329,6 @@ public class MainActivity extends Activity {
             })();
             """;
 
-    /** Cargolift-specific credentials: saved sign-in is filled and submitted once on the
-     *  project's login page. Storage/bridge are Hub Energy's encrypted SecureStore. */
-    private static final String AUTO_LOGIN_JS = """
-            (function () {
-              try {
-                if (typeof window.HubAppNative === 'undefined') return;
-                if (window.__hubAutoLoginDone) return;
-                if (location.href.indexOf('login') < 0) return;
-                var u = document.getElementById('username');
-                var p = document.getElementById('password');
-                if (!u || !p) {
-                  u = document.querySelector('input[type="text"], input[type="email"]');
-                  p = document.querySelector('input[type="password"]');
-                }
-                if (!u || !p || u.value || p.value) return;
-                if (!window.HubAppNative.allowAutoLogin()) return;
-                var su = window.HubAppNative.getSavedUsername();
-                var sp = window.HubAppNative.getSavedPassword();
-                if (!su || !sp) return;
-                window.__hubAutoLoginDone = 1;
-                u.value = su;
-                p.value = sp;
-                window.HubAppNative.markAutoLogin();
-                var f = p.form || u.form || document.getElementById('loginForm');
-                if (f && f.requestSubmit) f.requestSubmit();
-                else if (f) f.submit();
-              } catch (e) {}
-            })();
-            """;
-
     private WebView webView;
     private View splashOverlay;
     private View loadingView;
@@ -423,7 +393,6 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         secure = new SecureStore(this);
-        migrateLegacyCredentials();
 
         webView = findViewById(R.id.webview);
         splashOverlay = findViewById(R.id.splash_overlay);
@@ -561,7 +530,6 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 if (errorShown || loadFailed) return;
-                if (url == null || url.startsWith("about:")) return;   // internal WebView page
                 // Browser ka apna error page (chrome-error://...) ya koi aur URL kabhi na dikhao.
                 if (!isTargetUrl(url)) {
                     loadFailed = true;
@@ -576,14 +544,12 @@ public class MainActivity extends Activity {
                 inject(PAGE_JS);
                 inject(EXPORT_HOOK_JS);
                 handler.postDelayed(() -> inject(EXPORT_HOOK_JS), 400L);
-                inject(AUTO_LOGIN_JS);
-                handler.postDelayed(() -> inject(AUTO_LOGIN_JS), 500L);
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
                                         WebResourceError error) {
-                if (!request.isForMainFrame()) return;
+                if (!request.isForMainFrame() && pageLoaded) return;
                 loadFailed = true;
                 handler.removeCallbacks(timeoutTask);
                 showError(getString(R.string.error_title), describeError(error.getErrorCode()));
@@ -592,7 +558,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                             WebResourceResponse response) {
-                if (!request.isForMainFrame()) return;
+                if (!request.isForMainFrame() && pageLoaded) return;
                 int status = response.getStatusCode();
                 if (status >= 400) {
                     loadFailed = true;
@@ -852,24 +818,6 @@ public class MainActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- loading / session
-
-    /** Old builds kept the sign-in in plain prefs. Move it into the encrypted store once,
-     *  otherwise the cloned app cannot auto-login for existing users. */
-    private void migrateLegacyCredentials() {
-        try {
-            if (!secure.get(KEY_USERNAME).isEmpty()) return;
-            SharedPreferences old = getSharedPreferences(PREFS, MODE_PRIVATE);
-            String u = old.getString("username", "");
-            String p = old.getString("password", "");
-            if (!u.isEmpty() && !p.isEmpty()) {
-                secure.put(KEY_USERNAME, u.trim());
-                secure.put(KEY_PASSWORD, p);
-                old.edit().remove("username").remove("password").apply();
-            }
-        } catch (Exception ignored) {
-            // nothing to migrate
-        }
-    }
 
     private void attemptLoad() {
         boolean wasError = errorShown;
