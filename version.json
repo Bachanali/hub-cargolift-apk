@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "2.9",
+  "versionCode": 20,
+  "versionName": "2.10",
   "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk",
-  "notes": "Update popup restored to exact Hub Energy design: mandatory, auto-download, no Later"
+  "notes": "Hide WebView until login page is ready - no dashboard flash at startup"
 }

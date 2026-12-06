@@ -536,14 +536,30 @@ public class MainActivity extends Activity {
                     showError(getString(R.string.error_title), getString(R.string.error_server_detail));
                     return;
                 }
-                pageLoaded = true;
                 handler.removeCallbacks(timeoutTask);
-                hideLoading(true);
-                errorView.setVisibility(View.GONE);
-                webView.setVisibility(View.VISIBLE);
                 inject(PAGE_JS);
                 inject(EXPORT_HOOK_JS);
                 handler.postDelayed(() -> inject(EXPORT_HOOK_JS), 400L);
+
+                // Site apna token localStorage me rakhta hai aur fresh launch par token clear
+                // hota hai. Dashboard HTML loaded hone par app.js login.html par redirect karta
+                // hai — us doran WebView dikha diya jata hai to dashboard ki jhalak dikhti hai.
+                // Token na ho aur URL login na ho tab tak native loading screen rakho.
+                webView.evaluateJavascript(
+                        "(function(){try{return localStorage.getItem('cargo_lift_token')"
+                                + "?'yes':'no'}catch(e){return 'no'}})()",
+                        value -> runOnUiThread(() -> {
+                            boolean hasToken = value != null && value.contains("yes");
+                            if (!hasToken && url.indexOf("login") < 0) {
+                                webView.setVisibility(View.GONE);
+                                showLoading();
+                                return;
+                            }
+                            pageLoaded = true;
+                            hideLoading(true);
+                            errorView.setVisibility(View.GONE);
+                            webView.setVisibility(View.VISIBLE);
+                        }));
             }
 
             @Override
