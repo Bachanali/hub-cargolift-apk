@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "2.7",
+  "versionCode": 18,
+  "versionName": "2.8",
   "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk",
-  "notes": "Fresh APK via GitHub Release asset - fixes repeated update with unchanged version"
+  "notes": "Clear WebView cache/history every launch to remove dashboard flash before login"
 }

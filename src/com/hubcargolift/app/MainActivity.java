@@ -479,7 +479,7 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setUserAgentString(MOBILE_USER_AGENT);
         // Cache 30 din tak rakho — page load fast aur data bachta hai.
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);   // cached dashboard must never flash first
 
         webView.setHorizontalScrollBarEnabled(false);
         webView.setVerticalScrollBarEnabled(false);
@@ -863,6 +863,11 @@ public class MainActivity extends Activity {
             cm.flush();
             secure.remove(KEY_COOKIES);
             android.webkit.WebStorage.getInstance().deleteAllData();
+            // Purana cached dashboard / back-forward state bhi hatao, warna login se
+            // pehle dashboard ki jhalak dikhti hai (Hub Energy ka site cookie-based hai).
+            webView.clearCache(true);
+            webView.clearHistory();
+            webView.clearFormData();
         } catch (Exception ignored) { }
     }
 
