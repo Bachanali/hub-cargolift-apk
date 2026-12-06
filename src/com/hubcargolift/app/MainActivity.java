@@ -852,13 +852,16 @@ public class MainActivity extends Activity {
         errorView.setVisibility(View.VISIBLE);
     }
 
-    /** Har launch par session mitao — fresh login (credentials tap-to-fill se). */
+    /** Har launch par session mitao — fresh login (credentials tap-to-fill se).
+     *  Cargolift apna token localStorage me rakhta hai, isliye WebStorage bhi clear karo.
+     *  HTTP cache/history 30 din tak preserve rehte hain (maybeClearWebData). */
     private void clearSessionOnLaunch() {
         try {
             CookieManager cm = CookieManager.getInstance();
             cm.removeAllCookies(null);
             cm.flush();
             secure.remove(KEY_COOKIES);
+            android.webkit.WebStorage.getInstance().deleteAllData();
         } catch (Exception ignored) { }
     }
 

@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "2.2",
-  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.2",
-  "notes": "Exact Hub Energy clone: login page with tap-to-fill credentials, no auto-login"
+  "versionCode": 14,
+  "versionName": "2.3",
+  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.3",
+  "notes": "Clear localStorage token on launch so login page always shows, like Hub Energy"
 }
