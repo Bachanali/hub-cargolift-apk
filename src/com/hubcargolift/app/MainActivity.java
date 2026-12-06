@@ -423,6 +423,7 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         secure = new SecureStore(this);
+        migrateLegacyCredentials();
 
         webView = findViewById(R.id.webview);
         splashOverlay = findViewById(R.id.splash_overlay);
@@ -560,6 +561,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 if (errorShown || loadFailed) return;
+                if (url == null || url.startsWith("about:")) return;   // internal WebView page
                 // Browser ka apna error page (chrome-error://...) ya koi aur URL kabhi na dikhao.
                 if (!isTargetUrl(url)) {
                     loadFailed = true;
@@ -581,7 +583,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
                                         WebResourceError error) {
-                if (!request.isForMainFrame() && pageLoaded) return;
+                if (!request.isForMainFrame()) return;
                 loadFailed = true;
                 handler.removeCallbacks(timeoutTask);
                 showError(getString(R.string.error_title), describeError(error.getErrorCode()));
@@ -590,7 +592,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                             WebResourceResponse response) {
-                if (!request.isForMainFrame() && pageLoaded) return;
+                if (!request.isForMainFrame()) return;
                 int status = response.getStatusCode();
                 if (status >= 400) {
                     loadFailed = true;
@@ -850,6 +852,24 @@ public class MainActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- loading / session
+
+    /** Old builds kept the sign-in in plain prefs. Move it into the encrypted store once,
+     *  otherwise the cloned app cannot auto-login for existing users. */
+    private void migrateLegacyCredentials() {
+        try {
+            if (!secure.get(KEY_USERNAME).isEmpty()) return;
+            SharedPreferences old = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String u = old.getString("username", "");
+            String p = old.getString("password", "");
+            if (!u.isEmpty() && !p.isEmpty()) {
+                secure.put(KEY_USERNAME, u.trim());
+                secure.put(KEY_PASSWORD, p);
+                old.edit().remove("username").remove("password").apply();
+            }
+        } catch (Exception ignored) {
+            // nothing to migrate
+        }
+    }
 
     private void attemptLoad() {
         boolean wasError = errorShown;

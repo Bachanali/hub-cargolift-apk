@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "2.0",
-  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.0",
-  "notes": "Full Hub Energy clone: encrypted credentials, native export, mandatory update; Cargolift address/icon/credentials"
+  "versionCode": 12,
+  "versionName": "2.1",
+  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.1",
+  "notes": "Migrate old saved credentials into encrypted store; ignore subresource errors"
 }
