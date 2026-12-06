@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "2.8",
+  "versionCode": 19,
+  "versionName": "2.9",
   "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk",
-  "notes": "Clear WebView cache/history every launch to remove dashboard flash before login"
+  "notes": "Update popup restored to exact Hub Energy design: mandatory, auto-download, no Later"
 }

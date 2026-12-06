@@ -100,14 +100,4 @@
         android:textColor="@color/energy_muted"
         android:textSize="12sp"
         android:gravity="center" />
-
-    <Button
-        android:id="@+id/update_later"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:background="?android:attr/selectableItemBackground"
-        android:text="@string/update_later"
-        android:textColor="@color/energy_muted"
-        android:textSize="13sp" />
 </LinearLayout>
