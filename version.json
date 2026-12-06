@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9",
-  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk",
-  "notes": "Hub Energy style splash/loading/error screens, all Cargolift features retained"
+  "versionCode": 11,
+  "versionName": "2.0",
+  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.0",
+  "notes": "Full Hub Energy clone: encrypted credentials, native export, mandatory update; Cargolift address/icon/credentials"
 }
