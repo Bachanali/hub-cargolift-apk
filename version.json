@@ -1,6 +1,6 @@
 {
-  "versionCode": 36,
-  "versionName": "4.3",
-  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.3",
-  "notes": "Update download hardened for mobile data: manual redirects, 3 retries, KB progress"
+  "versionCode": 37,
+  "versionName": "4.4",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.4",
+  "notes": "Cargolift branding everywhere; update download hardened for mobile data"
 }

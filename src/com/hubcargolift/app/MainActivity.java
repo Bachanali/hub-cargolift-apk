@@ -63,7 +63,7 @@ import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 
 /**
- * Hub Energy - locked-down (kiosk) shell around the dashboard.
+ * Hub Cargolift - locked-down (kiosk) shell around the dashboard.
  *
  * - No address bar / browser chrome: full screen, native splash, loading and error screens.
  * - Sensitive values are encrypted with the Android Keystore before being persisted.
