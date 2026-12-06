@@ -34,6 +34,7 @@
     <string name="update_current_new">Version %1$s → %2$s</string>
     <string name="update_status_ready">Ready to download</string>
     <string name="update_status_downloading">Downloading… %1$d%%</string>
+    <string name="update_status_downloading_kb">Downloading… %1$d KB</string>
     <string name="update_status_done">Download complete — ready to install</string>
     <string name="update_status_failed">Download failed. Tap Download to retry.</string>
 </resources>

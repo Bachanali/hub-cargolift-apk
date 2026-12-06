@@ -1,6 +1,6 @@
 {
-  "versionCode": 35,
-  "versionName": "4.2",
-  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.2",
-  "notes": "CargoLift icon in every density; cookies+localStorage cleared before first load so login always shows"
+  "versionCode": 36,
+  "versionName": "4.3",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.3",
+  "notes": "Update download hardened for mobile data: manual redirects, 3 retries, KB progress"
 }

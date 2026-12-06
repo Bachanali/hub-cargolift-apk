@@ -1164,16 +1164,74 @@ public class MainActivity extends Activity {
         updateDownloadBtn.setEnabled(false);
         updateStatusText.setText(getString(R.string.update_status_downloading, 0));
         new Thread(() -> {
-            HttpURLConnection conn = null;
             boolean ok = false;
-            try {
-                URL url = new URL(apkUrl);
+            Exception last = null;
+            // Mobile data can be flaky: retry a few times before giving up.
+            for (int attempt = 1; attempt <= 3 && !ok; attempt++) {
+                try {
+                    ok = downloadApkFile(apkUrl);
+                } catch (Exception e) {
+                    last = e;
+                    try {
+                        Thread.sleep(1200L * attempt);
+                    } catch (InterruptedException ignored) {
+                        // keep retrying
+                    }
+                }
+            }
+            if (ok) {
+                File target = new File(new File(getFilesDir(), "updates"), "update.apk");
+                final Uri uri = Uri.parse(
+                        "content://com.hubcargolift.app.fileprovider/updates/" + target.getName());
+                runOnUiThread(() -> {
+                    updateBar.setProgress(100);
+                    updateStatusText.setText(R.string.update_status_done);
+                    updateDownloadBtn.setVisibility(View.GONE);
+                    updateInstallBtn.setVisibility(View.VISIBLE);
+                    updateDownloadedUri = uri;
+                    handler.postDelayed(() -> promptInstall(uri), 350L);
+                });
+            } else {
+                runOnUiThread(() -> {
+                    updateStatusText.setText(R.string.update_status_failed);
+                    updateDownloadBtn.setEnabled(true);
+                });
+            }
+            updateDownloading = false;
+        }, "hub-update-download").start();
+    }
+
+    /**
+     * Downloads the APK over whatever network is active (Wi-Fi, mobile data or VPN).
+     * Redirects are followed by hand: GitHub sends the release asset through two hosts,
+     * and some mobile proxies only handle that reliably when each hop is explicit.
+     */
+    private boolean downloadApkFile(String apkUrl) throws Exception {
+        String current = apkUrl;
+        HttpURLConnection conn = null;
+        try {
+            for (int hop = 0; hop < 8; hop++) {
+                URL url = new URL(current);
                 conn = (HttpURLConnection) url.openConnection();
                 conn.setConnectTimeout(15000);
-                conn.setReadTimeout(20000);
-                conn.setInstanceFollowRedirects(true);
+                conn.setReadTimeout(25000);
+                conn.setInstanceFollowRedirects(false);
                 conn.setRequestProperty("User-Agent", "HubCargolift-App");
-                if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + conn.getResponseCode());
+                conn.setRequestProperty("Accept", "application/octet-stream");
+                int code = conn.getResponseCode();
+                if (code == HttpURLConnection.HTTP_MOVED_PERM
+                        || code == HttpURLConnection.HTTP_MOVED_TEMP
+                        || code == HttpURLConnection.HTTP_SEE_OTHER
+                        || code == 307 || code == 308) {
+                    String location = conn.getHeaderField("Location");
+                    conn.disconnect();
+                    conn = null;
+                    if (location == null || location.isEmpty()) throw new IOException("redirect");
+                    current = location.startsWith("http") ? location
+                            : new URL(url, location).toString();
+                    continue;
+                }
+                if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code);
 
                 File dir = new File(getFilesDir(), "updates");
                 if (!dir.exists() && !dir.mkdirs()) throw new IOException("dir");
@@ -1188,38 +1246,28 @@ public class MainActivity extends Activity {
                         out.write(buf, 0, n);
                         soFar += n;
                         final int pct = total > 0 ? (int) Math.min(100L, soFar * 100L / total) : -1;
+                        final int kb = (int) (soFar / 1024L);
                         runOnUiThread(() -> {
-                            if (updateBar != null && updateStatusText != null) {
-                                if (pct >= 0) {
-                                    updateBar.setProgress(pct);
-                                    updateStatusText.setText(getString(R.string.update_status_downloading, pct));
-                                }
+                            if (updateBar == null || updateStatusText == null) return;
+                            if (pct >= 0) {
+                                updateBar.setProgress(pct);
+                                updateStatusText.setText(
+                                        getString(R.string.update_status_downloading, pct));
+                            } else {
+                                updateStatusText.setText(
+                                        getString(R.string.update_status_downloading_kb, kb));
                             }
                         });
                     }
                     out.flush();
                 }
                 if (target.length() < 100000L) throw new IOException("short file");
-                final Uri uri = Uri.parse("content://com.hubcargolift.app.fileprovider/updates/" + target.getName());
-                runOnUiThread(() -> {
-                    updateBar.setProgress(100);
-                    updateStatusText.setText(R.string.update_status_done);
-                    updateDownloadBtn.setVisibility(View.GONE);
-                    updateInstallBtn.setVisibility(View.VISIBLE);
-                    updateDownloadedUri = uri;
-                    handler.postDelayed(() -> promptInstall(uri), 350L);
-                });
-                ok = true;
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    updateStatusText.setText(R.string.update_status_failed);
-                    updateDownloadBtn.setEnabled(true);
-                });
-            } finally {
-                if (conn != null) conn.disconnect();
-                updateDownloading = false;
+                return true;
             }
-        }, "hub-update-download").start();
+            throw new IOException("too many redirects");
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     /** Copy the downloaded APK into app-private storage and share it through our FileProvider
