@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "2.6",
-  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.6",
-  "notes": "Ignore subresource 404 (favicon) - only main page errors show native error screen"
+  "versionCode": 17,
+  "versionName": "2.7",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk",
+  "notes": "Fresh APK via GitHub Release asset - fixes repeated update with unchanged version"
 }

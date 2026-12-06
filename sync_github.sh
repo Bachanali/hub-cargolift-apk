@@ -40,4 +40,17 @@ fi
 
 echo "Pushing to origin/main..."
 git push origin main
-echo "Done: repo and APK updated."
+
+# Publish the APK as a Release asset: raw.githubusercontent.com can serve a stale
+# APK for minutes after a push, which makes the in-app updater install an old build.
+REPO="Bachanali/hub-cargolift-apk"
+TAG="v$NEW_NAME"
+NOTES="${RELEASE_NOTES:-$NEW_NAME build}"
+if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+  gh release upload "$TAG" "HubCargolift.apk" --repo "$REPO" --clobber
+else
+  gh release create "$TAG" "HubCargolift.apk" --repo "$REPO" \
+    --title "Hub Cargolift $NEW_NAME" --notes "$NOTES"
+fi
+echo "Release $TAG published with the fresh APK."
+echo "Done: repo, APK and release updated."
