@@ -1,6 +1,6 @@
 {
-  "versionCode": 30,
-  "versionName": "3.9",
-  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=3.9",
-  "notes": "Exact clone of Hub Energy project - only address, package, app-name, icon, credentials differ"
+  "versionCode": 34,
+  "versionName": "4.1",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.1",
+  "notes": "Full Hub Energy clone: v4.1 with proper version ordering; update APK via release asset"
 }
