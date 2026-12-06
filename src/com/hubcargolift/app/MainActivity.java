@@ -412,10 +412,9 @@ public class MainActivity extends Activity {
         retryButton.setOnClickListener(v -> attemptLoad());
 
         applyFullscreen();
-        clearSessionOnLaunch();
         maybeClearWebData();
         configureWebView();
-        attemptLoad();
+        clearSessionOnLaunch();   // clears cookies/storage, then starts the first load
         fadeSplash();
         handler.postDelayed(this::checkForUpdate, 1200L);   // silent background check
     }
@@ -852,14 +851,37 @@ public class MainActivity extends Activity {
         errorView.setVisibility(View.VISIBLE);
     }
 
-    /** Har launch par session mitao — fresh login (credentials tap-to-fill se). */
+    /** Har launch par session mitao — fresh login (credentials tap-to-fill se).
+     *  Cargolift apna token localStorage me rakhta hai, isliye cookies ke saath
+     *  WebStorage aur cache bhi clear hote hain, aur pehla load tab shuru hota hai
+     *  jab clearing mukammal ho jaye (warna dashboard ek jhalak dikha deta hai). */
     private void clearSessionOnLaunch() {
         try {
             CookieManager cm = CookieManager.getInstance();
-            cm.removeAllCookies(null);
-            cm.flush();
-            secure.remove(KEY_COOKIES);
-        } catch (Exception ignored) { }
+            cm.removeAllCookies(value -> runOnUiThread(() -> {
+                try {
+                    cm.flush();
+                    secure.remove(KEY_COOKIES);
+                    android.webkit.WebStorage.getInstance().deleteAllData();
+                    webView.clearCache(true);
+                    webView.clearHistory();
+                    webView.clearFormData();
+                } catch (Exception ignored) { }
+                loadOnce();
+            }));
+        } catch (Exception e) {
+            loadOnce();
+        }
+        // Safety: agar cookie callback kisi wajah se na aaye to bhi app khule.
+        handler.postDelayed(this::loadOnce, 1500L);
+    }
+
+    private boolean loadScheduled;
+
+    private void loadOnce() {
+        if (loadScheduled) return;
+        loadScheduled = true;
+        attemptLoad();
     }
 
     /** Cache/history/storage sirf 30 din me ek baar clear karo — warna preserve rakho. */

@@ -1,6 +1,6 @@
 {
-  "versionCode": 34,
-  "versionName": "4.1",
-  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.1",
-  "notes": "Full Hub Energy clone: v4.1 with proper version ordering; update APK via release asset"
+  "versionCode": 35,
+  "versionName": "4.2",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.2",
+  "notes": "CargoLift icon in every density; cookies+localStorage cleared before first load so login always shows"
 }
