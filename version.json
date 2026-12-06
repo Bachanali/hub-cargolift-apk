@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "2.5",
-  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.5",
-  "notes": "Update popup no longer repeats: Later button remembers dismissed version"
+  "versionCode": 16,
+  "versionName": "2.6",
+  "apkUrl": "https://raw.githubusercontent.com/Bachanali/hub-cargolift-apk/main/HubCargolift.apk?v=2.6",
+  "notes": "Ignore subresource 404 (favicon) - only main page errors show native error screen"
 }

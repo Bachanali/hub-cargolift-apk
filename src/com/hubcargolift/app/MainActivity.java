@@ -550,7 +550,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
                                         WebResourceError error) {
-                if (!request.isForMainFrame() && pageLoaded) return;
+                if (!request.isForMainFrame()) return;   // favicon/logo 404 must not kill the page
                 loadFailed = true;
                 handler.removeCallbacks(timeoutTask);
                 showError(getString(R.string.error_title), describeError(error.getErrorCode()));
@@ -559,7 +559,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                             WebResourceResponse response) {
-                if (!request.isForMainFrame() && pageLoaded) return;
+                if (!request.isForMainFrame()) return;   // e.g. missing favicon.ico -> 404
                 int status = response.getStatusCode();
                 if (status >= 400) {
                     loadFailed = true;
