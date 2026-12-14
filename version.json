@@ -1,6 +1,6 @@
 {
-  "versionCode": 40,
-  "versionName": "5.2",
-  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=5.2",
-  "notes": "Latest build"
+  "versionCode": 41,
+  "versionName": "5.3",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=5.3",
+  "notes": "Serve css/js/img/fonts from APK assets - fix HTTP 404 on local pages"
 }

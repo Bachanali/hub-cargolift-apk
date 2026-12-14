@@ -115,24 +115,27 @@ public final class LocalServer {
             Request req = readRequest(in);
             if (req == null) return;
 
-            if (req.path.startsWith("/static/")) {
-                if (serveAsset(req.path.substring(1), req, out)) return;
+            // Cargo Lift pages reference css/, js/, img/ and fonts/ directly (no /static/).
+            // Serve any path that looks like a bundled static file from the APK assets.
+            if (isStaticPath(req.path)) {
+                String asset = "www/" + req.path.substring(1);
+                if (serveAsset(asset, req, out)) return;
+                writeSimple(out, 404, "text/plain", "not found".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            if ("/appicon".equals(req.path) || "/favicon.ico".equals(req.path)) {
+                if (serveAsset("www/favicon.ico", req, out)) return;
                 writeSimple(out, 404, "text/plain", "not found".getBytes(StandardCharsets.UTF_8));
                 return;
             }
 
             String page = PAGE_ROUTES.get(req.path);
             if (page != null) {
-                if (serveAsset(page, req, out)) return;
+                if (serveAsset("www/" + page, req, out)) return;
                 writeSimple(out, 404, "text/plain", "not found".getBytes(StandardCharsets.UTF_8));
                 return;
             }
 
-            if ("/appicon".equals(req.path) || "/favicon.ico".equals(req.path)) {
-                if (serveAsset("appicon.png", req, out)) return;
-                writeSimple(out, 404, "text/plain", "not found".getBytes(StandardCharsets.UTF_8));
-                return;
-            }
 
             // Data, exports and any other dynamic endpoint: live server.
             proxy(req, out);
@@ -142,6 +145,14 @@ public final class LocalServer {
     }
 
     // ---------------------------------------------------------------- static assets
+    private static boolean isStaticPath(String path) {
+        String p = path.toLowerCase(Locale.US);
+        return p.startsWith("/css/") || p.startsWith("/js/") || p.startsWith("/img/")
+                || p.startsWith("/fonts/") || p.endsWith(".css") || p.endsWith(".js")
+                || p.endsWith(".png") || p.endsWith(".ico") || p.endsWith(".woff2")
+                || p.endsWith(".woff") || p.endsWith(".woff2?v=20261206g");
+    }
+
 
     private boolean serveAsset(String assetPath, Request req, OutputStream out) throws IOException {
         if (assetPath.contains("..")) return false;
