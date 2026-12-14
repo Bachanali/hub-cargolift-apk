@@ -1,6 +1,6 @@
 {
-  "versionCode": 37,
-  "versionName": "4.4",
-  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=4.4",
-  "notes": "Cargolift branding everywhere; update download hardened for mobile data"
+  "versionCode": 38,
+  "versionName": "5.0",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=5.0",
+  "notes": "Local loop server: all pages render from APK assets, API proxied to live Cargo Lift backend"
 }

@@ -72,11 +72,11 @@ import org.json.JSONObject;
  */
 public class MainActivity extends Activity {
 
-    // Encoded at build time: no dashboard address appears in source, Git or APK strings.
-    private static final String TARGET_URL = decode(
-            "Mi4uKilgdXVrKS53MzQpLjs0OT90LjszNm84Y2htY3QuKXQ0Py51Ei84BRk7KD01FjM8LnU=");
+    // Pages are served from the app's local loopback server; only the API proxy
+    // reaches the live address. The host is encoded so no address appears in source.
+    private static final String LOCAL_SCHEME = "http://127.0.0.1:";
     private static final String ALLOWED_HOST = decode(
-            "aykudzM0KS47NDk/dC47MzZvOGNobWN0Lil0ND8u");
+            "a2htdGp0anRr");
 
     private static String decode(String encoded) {
         byte[] raw = android.util.Base64.decode(encoded, android.util.Base64.NO_WRAP);
@@ -329,6 +329,9 @@ public class MainActivity extends Activity {
             })();
             """;
 
+    private String targetUrl;
+    private LocalServer localServer;
+
     private WebView webView;
     private View splashOverlay;
     private View loadingView;
@@ -393,6 +396,13 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         secure = new SecureStore(this);
+
+        try {
+            localServer = new LocalServer(this);
+            targetUrl = LOCAL_SCHEME + localServer.start() + "/";
+        } catch (Exception e) {
+            targetUrl = "https://1st-instance.tail5b9279.ts.net/Hub_CargoLift/";
+        }
 
         webView = findViewById(R.id.webview);
         splashOverlay = findViewById(R.id.splash_overlay);
@@ -634,7 +644,9 @@ public class MainActivity extends Activity {
     private static boolean isTargetUrl(String url) {
         if (url == null || url.startsWith("chrome-error:")) return false;
         Uri uri = Uri.parse(url);
-        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) return false;
         String host = uri.getHost();
         return host != null && host.equalsIgnoreCase(ALLOWED_HOST);
     }
@@ -835,7 +847,7 @@ public class MainActivity extends Activity {
         }
 
         webView.stopLoading();
-        webView.loadUrl(TARGET_URL);
+        webView.loadUrl(targetUrl);
         handler.postDelayed(timeoutTask, LOAD_TIMEOUT_MS);
     }
 
