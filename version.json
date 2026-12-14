@@ -1,6 +1,6 @@
 {
-  "versionCode": 38,
-  "versionName": "5.0",
-  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=5.0",
-  "notes": "Local loop server: all pages render from APK assets, API proxied to live Cargo Lift backend"
+  "versionCode": 39,
+  "versionName": "5.1",
+  "apkUrl": "https://github.com/Bachanali/hub-cargolift-apk/releases/latest/download/HubCargolift.apk?v=5.1",
+  "notes": "API base updated to https://1st-instance.tail5b9279.ts.net (root, no /Hub_CargoLift)"
 }

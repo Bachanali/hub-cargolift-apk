@@ -25,7 +25,7 @@ import java.util.Locale;
 public final class LocalServer {
 
     private static final String API_BASE =
-            "https://1st-instance.tail5b9279.ts.net/Hub_CargoLift";
+            "https://1st-instance.tail5b9279.ts.net";
     private static final String ASSET_ROOT = "www/";
 
     private final Context context;

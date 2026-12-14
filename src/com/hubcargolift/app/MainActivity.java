@@ -401,7 +401,7 @@ public class MainActivity extends Activity {
             localServer = new LocalServer(this);
             targetUrl = LOCAL_SCHEME + localServer.start() + "/";
         } catch (Exception e) {
-            targetUrl = "https://1st-instance.tail5b9279.ts.net/Hub_CargoLift/";
+            targetUrl = "https://1st-instance.tail5b9279.ts.net/";
         }
 
         webView = findViewById(R.id.webview);
